@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>DREAM</title>
+    <link rel="icon" type="image/x-icon" href="favicon.ico" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root,
+      [data-theme="light"] {
+        --text-xs: clamp(0.75rem, 0.7rem + 0.25vw, 0.875rem);
+        --text-sm: clamp(0.875rem, 0.8rem + 0.35vw, 1rem);
+        --space-2: 0.5rem;
+        --space-3: 0.75rem;
+        --space-4: 1rem;
+        --space-5: 1.25rem;
+        --space-6: 1.5rem;
+        --space-8: 2rem;
+        --radius-full: 9999px;
+        --radius-xl: 1rem;
+        --font-display: "Anton", Impact, sans-serif;
+        --font-body: "Inter", system-ui, sans-serif;
+        --color-bg: #f6f0df;
+        --color-surface: rgba(255, 255, 255, 0.68);
+        --color-border: rgba(42, 30, 7, 0.18);
+        --color-text: #211707;
+        --color-text-muted: rgba(33, 23, 7, 0.72);
+        --color-primary: #1a1208;
+        --color-inverse: #fff8eb;
+        --shadow-lg: 0 18px 60px rgba(14, 12, 8, 0.22);
+        --overlay-top: rgba(0, 0, 0, 0);
+        --overlay-bottom: rgba(0, 0, 0, 0);
+        --overlay-sides: rgba(0, 0, 0, 0);
+        --transition: 220ms cubic-bezier(0.16, 1, 0.3, 1);
+      }
+      [data-theme="dark"] {
+        --color-bg: #080808;
+        --color-surface: rgba(10, 10, 10, 0.42);
+        --color-border: rgba(255, 255, 255, 0.12);
+        --color-text: #fff7ea;
+        --color-text-muted: rgba(255, 247, 234, 0.78);
+        --color-primary: #fff7ea;
+        --color-inverse: #0a0a0a;
+        --shadow-lg: 0 18px 60px rgba(0, 0, 0, 0.5);
+        --overlay-top: rgba(0, 0, 0, 0.35);
+        --overlay-bottom: rgba(0, 0, 0, 0.46);
+        --overlay-sides: rgba(0, 0, 0, 0.42);
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      html,
+      body {
+        min-height: 100%;
+      }
+      body {
+        min-height: 100dvh;
+        font-family: var(--font-body);
+        background: var(--color-bg);
+        color: var(--color-text);
+        overflow-x: hidden;
+      }
+      a,
+      button {
+        transition: all var(--transition);
+      }
+      button {
+        border: 0;
+        cursor: pointer;
+      }
+
+      .page {
+        position: relative;
+        min-height: 100dvh;
+        isolation: isolate;
+      }
+
+      .video-stack,
+      .video-stack video,
+      .blink-transition {
+        position: absolute;
+        inset: 0;
+      }
+      .video-stack {
+        z-index: -3;
+        overflow: hidden;
+        background: #000;
+      }
+      .video-stack video {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        opacity: 0;
+        transition: opacity 700ms ease;
+      }
+      .video-stack video.active {
+        opacity: 1;
+      }
+
+      .video-overlay {
+        position: absolute;
+        inset: 0;
+        z-index: -2;
+        background: linear-gradient(
+            180deg,
+            var(--overlay-top),
+            var(--overlay-bottom)
+          ),
+          linear-gradient(
+            90deg,
+            var(--overlay-sides),
+            transparent 35%,
+            transparent 65%,
+            var(--overlay-sides)
+          );
+        transition: background 700ms ease;
+      }
+
+      .dream-tagline {
+        font-family: var(--font-display);
+        font-size: clamp(1.2rem, 1rem + 2.5vw, 2.8rem);
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--color-text);
+        line-height: 1.1;
+        text-shadow: 0 2px 24px rgba(0, 0, 0, 0.35);
+      }
+
+      .grain {
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        opacity: 0.12;
+        background-image: radial-gradient(
+          rgba(255, 255, 255, 0.18) 0.6px,
+          transparent 0.6px
+        );
+        background-size: 10px 10px;
+        mix-blend-mode: soft-light;
+        pointer-events: none;
+      }
+
+      .blink-transition {
+        pointer-events: none;
+        z-index: 40;
+      }
+      .blink-transition::before,
+      .blink-transition::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        width: 100%;
+        height: 0%;
+        background: #050505;
+      }
+      .blink-transition::before {
+        top: 0;
+      }
+      .blink-transition::after {
+        bottom: 0;
+      }
+      .blink-transition.active::before {
+        animation: eyelid-top 950ms cubic-bezier(0.76, 0, 0.24, 1);
+      }
+      .blink-transition.active::after {
+        animation: eyelid-bottom 950ms cubic-bezier(0.76, 0, 0.24, 1);
+      }
+      @keyframes eyelid-top {
+        0% {
+          height: 0%;
+        }
+        35% {
+          height: 52%;
+        }
+        65% {
+          height: 52%;
+        }
+        100% {
+          height: 0%;
+        }
+      }
+      @keyframes eyelid-bottom {
+        0% {
+          height: 0%;
+        }
+        35% {
+          height: 52%;
+        }
+        65% {
+          height: 52%;
+        }
+        100% {
+          height: 0%;
+        }
+      }
+
+      .shell {
+        min-height: 100dvh;
+        display: grid;
+        grid-template-rows: auto 1fr;
+        padding: clamp(var(--space-4), 2vw, var(--space-8));
+        gap: var(--space-6);
+      }
+
+      .topbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: var(--space-4);
+        position: relative;
+        z-index: 2;
+      }
+
+      .ticker-box,
+      .ca-card,
+      .theme-toggle-big {
+        backdrop-filter: blur(18px);
+        -webkit-backdrop-filter: blur(18px);
+        background: var(--color-surface);
+        border: 1px solid var(--color-border);
+        box-shadow: var(--shadow-lg);
+      }
+
+      .ticker-box {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--space-4);
+        padding: var(--space-5) var(--space-8);
+        border-radius: var(--radius-full);
+        font-size: clamp(2.25rem, 2rem + 2vw, 4.5rem);
+        text-transform: uppercase;
+        letter-spacing: 0.14em;
+        font-weight: 800;
+        white-space: nowrap;
+      }
+
+      .top-right {
+        display: flex;
+        align-items: center;
+        gap: var(--space-3);
+      }
+
+      .hero {
+        display: flex;
+        align-items: center;
+        justify-content: flex-start;
+        padding-inline: clamp(1rem, 5vw, 6rem);
+      }
+
+      .hero-inner {
+        display: flex;
+        align-items: center;
+        gap: clamp(1.5rem, 4vw, 3rem);
+      }
+
+      .theme-toggle-big {
+        width: clamp(5rem, 9vw, 7rem);
+        height: clamp(5rem, 9vw, 7rem);
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        cursor: pointer;
+        flex-shrink: 0;
+      }
+      .theme-toggle-big:hover {
+        transform: scale(1.08);
+      }
+      .theme-toggle-big svg {
+        width: 46%;
+        height: 46%;
+      }
+
+      .theme-toggle-big.counting {
+        animation: countdown-pulse 1.2s ease-in-out infinite alternate;
+      }
+      @keyframes countdown-pulse {
+        from {
+          box-shadow: 0 0 0 0 rgba(141, 255, 88, 0);
+        }
+        to {
+          box-shadow: 0 0 0 10px rgba(141, 255, 88, 0.4);
+        }
+      }
+
+      .center-stack {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-4);
+        align-items: flex-start;
+      }
+
+      /* ── CA card (desktop) ── */
+      .ca-card {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--space-3);
+        padding: var(--space-3) var(--space-4);
+        border-radius: var(--radius-full);
+        font-size: var(--text-sm);
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--color-text-muted);
+      }
+      .ca-top-row {
+        display: contents; /* на десктопе — просто inline */
+      }
+      .ca-label {
+        flex-shrink: 0;
+      }
+      .ca-value {
+        font-weight: 800;
+        color: var(--color-text);
+        letter-spacing: 0.03em;
+        text-transform: none;
+        max-width: 18rem;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .ca-copy {
+        padding: 0.7rem 1rem;
+        border-radius: var(--radius-full);
+        background: var(--color-primary);
+        color: var(--color-inverse);
+        font-weight: 800;
+        font-size: var(--text-xs);
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        min-height: 44px;
+        min-width: 5rem;
+        cursor: pointer;
+        flex-shrink: 0;
+      }
+      .ca-copy:hover {
+        transform: translateY(-2px);
+      }
+
+      .buy-button {
+        min-width: min(78vw, 18rem);
+        min-height: 4.5rem;
+        padding: var(--space-4) var(--space-8);
+        border-radius: var(--radius-full);
+        background: var(--color-primary);
+        color: var(--color-inverse);
+        font-family: var(--font-display);
+        font-size: clamp(1.4rem, 1rem + 2vw, 2.4rem);
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        box-shadow: 0 14px 40px rgba(0, 0, 0, 0.28);
+        text-decoration: none;
+        display: inline-grid;
+        place-items: center;
+      }
+      .buy-button:hover {
+        transform: translateY(-2px);
+      }
+
+      .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+      }
+
+      /* ── Floating socials ── */
+      .floating-socials {
+        position: fixed;
+        right: clamp(0.6rem, 2vw, 2.5rem);
+        bottom: clamp(0.6rem, 2vw, 2.5rem);
+        z-index: 50;
+        display: flex;
+        flex-direction: column;
+        gap: clamp(0.5rem, 1.5vw, 1.2rem);
+      }
+
+      .floating-socials .social-link {
+        width: clamp(3.2rem, 8vw, 10.8rem);
+        height: clamp(3.2rem, 8vw, 10.8rem);
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        text-decoration: none;
+        backdrop-filter: blur(18px);
+        -webkit-backdrop-filter: blur(18px);
+        background: var(--color-surface);
+        border: 1px solid var(--color-border);
+        box-shadow: var(--shadow-lg);
+        animation: bubble-float var(--dur, 4s) ease-in-out var(--delay, 0s)
+          infinite;
+        will-change: transform;
+      }
+
+      .floating-socials .social-link img {
+        width: clamp(1.2rem, 3vw, 4.2rem);
+        height: clamp(1.2rem, 3vw, 4.2rem);
+        object-fit: contain;
+        transition: filter var(--transition);
+      }
+      [data-theme="dark"] .floating-socials .social-link img {
+        filter: brightness(0) invert(1);
+      }
+      [data-theme="light"] .floating-socials .social-link img {
+        filter: brightness(0);
+      }
+
+      .floating-socials .social-link:nth-child(1) {
+        --dur: 4.2s;
+        --delay: 0s;
+      }
+      .floating-socials .social-link:nth-child(2) {
+        --dur: 3.6s;
+        --delay: 0.9s;
+      }
+      .floating-socials .social-link:nth-child(3) {
+        --dur: 5s;
+        --delay: 1.7s;
+      }
+
+      .floating-socials .social-link:hover {
+        animation-play-state: paused;
+        transform: scale(1.1);
+        box-shadow: 0 0 0 4px rgba(141, 255, 88, 0.35), var(--shadow-lg);
+      }
+
+      @keyframes bubble-float {
+        0% {
+          transform: translateY(0px) rotate(0deg) scale(1);
+        }
+        20% {
+          transform: translateY(-14px) rotate(2.5deg) scale(1.02);
+        }
+        45% {
+          transform: translateY(-24px) rotate(-2deg) scale(1.04);
+        }
+        70% {
+          transform: translateY(-10px) rotate(1.5deg) scale(1.01);
+        }
+        100% {
+          transform: translateY(0px) rotate(0deg) scale(1);
+        }
+      }
+
+      .social-svg {
+        width: clamp(1.2rem, 3vw, 4.2rem);
+        height: clamp(1.2rem, 3vw, 4.2rem);
+        transition: color var(--transition);
+        flex-shrink: 0;
+      }
+      [data-theme="dark"] .social-svg {
+        color: #fff;
+      }
+      [data-theme="light"] .social-svg {
+        color: #000;
+      }
+
+      /* ════════════════════════════
+       МОБИЛЬНЫЙ АДАПТИВ ≤ 720px
+    ════════════════════════════ */
+      @media (max-width: 720px) {
+        .shell {
+          padding: 0.75rem;
+          gap: var(--space-4);
+          grid-template-rows: auto 1fr;
+          min-height: 100dvh;
+        }
+
+        .topbar {
+          flex-direction: row;
+          align-items: center;
+          flex-wrap: nowrap;
+          gap: 0.5rem;
+        }
+
+        .ticker-box {
+          font-size: clamp(1.4rem, 6vw, 2.2rem);
+          padding: 0.6rem 1.2rem;
+          letter-spacing: 0.08em;
+        }
+
+        .hero {
+          padding-inline: 0;
+          justify-content: center;
+          align-items: center;
+        }
+
+        .hero-inner {
+          flex-direction: column;
+          align-items: center;
+          gap: 1.2rem;
+          width: 100%;
+          padding-bottom: 5rem;
+        }
+
+        .theme-toggle-big {
+          width: 4rem;
+          height: 4rem;
+        }
+
+        .dream-tagline {
+          font-size: clamp(1.1rem, 5vw, 1.6rem);
+          text-align: center;
+        }
+
+        .center-stack {
+          align-items: center;
+          width: 100%;
+          gap: 0.75rem;
+        }
+
+        /* ── CA card мобайл ── */
+        .ca-card {
+          flex-direction: column;
+          align-items: stretch;
+          border-radius: var(--radius-xl);
+          padding: 0.875rem 1rem;
+          gap: 0.6rem;
+          width: min(100%, 26rem);
+          /* сбрасываем десктопные ограничения */
+          max-width: 100%;
+        }
+
+        /* Верхняя строка: лейбл + адрес */
+        .ca-top-row {
+          display: flex;
+          align-items: baseline;
+          gap: 0.5rem;
+        }
+
+        .ca-label {
+          font-size: 0.68rem;
+          opacity: 0.55;
+          letter-spacing: 0.12em;
+          flex-shrink: 0;
+          text-transform: uppercase;
+        }
+
+        .ca-value {
+          font-size: 0.7rem;
+          letter-spacing: 0.02em;
+          line-height: 1.5;
+          word-break: break-all;
+          white-space: normal;
+          overflow: visible;
+          text-overflow: unset;
+          max-width: 100%;
+          flex: 1;
+          min-width: 0;
+        }
+
+        /* Кнопка — вся ширина снизу */
+        .ca-copy {
+          width: 100%;
+          border-radius: 0.6rem;
+          padding: 0.65rem 1rem;
+          font-size: 0.78rem;
+          min-height: 42px;
+          text-align: center;
+        }
+
+        .buy-button {
+          min-width: min(88vw, 18rem);
+          min-height: 4rem;
+          font-size: clamp(1.3rem, 5vw, 1.8rem);
+        }
+
+        .floating-socials {
+          right: 0.6rem;
+          bottom: 0.6rem;
+          gap: 0.5rem;
+        }
+
+        .floating-socials .social-link {
+          width: 3.4rem;
+          height: 3.4rem;
+          animation: none;
+        }
+
+        .floating-socials .social-link img,
+        .floating-socials .social-svg {
+          width: 1.5rem;
+          height: 1.5rem;
+        }
+      }
+
+      /* Очень маленькие экраны ≤ 380px */
+      @media (max-width: 380px) {
+        .ticker-box {
+          font-size: 1.2rem;
+          padding: 0.5rem 0.9rem;
+        }
+        .ca-value {
+          font-size: 0.62rem;
+        }
+        .floating-socials .social-link {
+          width: 2.8rem;
+          height: 2.8rem;
+        }
+        .floating-socials .social-link img,
+        .floating-socials .social-svg {
+          width: 1.2rem;
+          height: 1.2rem;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          animation-duration: 0.01ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 0.01ms !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <a href="#content" class="sr-only">Skip to content</a>
+    <div class="page">
+      <div class="video-stack" aria-hidden="true">
+        <video class="active" id="video-money" autoplay muted loop playsinline>
+          <source src="/money.mp4" type="video/mp4" />
+        </video>
+        <video id="video-cry" autoplay muted loop playsinline>
+          <source src="/cry.mp4" type="video/mp4" />
+        </video>
+      </div>
+      <div class="video-overlay"></div>
+      <div class="grain"></div>
+      <div class="blink-transition" id="blink"></div>
+
+      <main class="shell" id="content">
+        <header class="topbar">
+          <div class="ticker-box">
+            <span>$DREAM</span>
+          </div>
+          <div class="top-right"></div>
+        </header>
+
+        <section class="hero" aria-label="Hero section">
+          <div class="hero-inner">
+            <button
+              class="theme-toggle-big counting"
+              id="themeToggle"
+              type="button"
+              aria-label="Переключить видео фон"
+            >
+              <svg
+                id="toggleIcon"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path
+                  d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"
+                ></path>
+              </svg>
+            </button>
+
+            <div class="center-stack">
+              <p class="dream-tagline">Turn your dream into reality</p>
+
+              <div class="ca-card">
+                <div class="ca-top-row">
+                  <span class="ca-label">CA</span>
+                  <span class="ca-value" id="caText"
+                    >7ZGZ6h1XvSNutjNLULoqAuK2jEc4UTs118woGEuMpump</span
+                  >
+                </div>
+                <button class="ca-copy" id="copyCa" type="button">Copy</button>
+              </div>
+
+              <a
+                class="buy-button"
+                href="https://swap.pump.fun/?input=So11111111111111111111111111111111111111112&output=7ZGZ6h1XvSNutjNLULoqAuK2jEc4UTs118woGEuMpump"
+                target="_blank"
+                rel="noopener noreferrer"
+                >Buy</a
+              >
+            </div>
+          </div>
+        </section>
+
+        <div class="floating-socials" aria-label="Social links">
+          <a
+            class="social-link"
+            href="https://x.com/dream_memecoin"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="X / Twitter"
+          >
+            <img
+              src="https://cdn.simpleicons.org/x/ffffff"
+              alt=""
+              width="24"
+              height="24"
+              loading="lazy"
+            />
+          </a>
+          <a
+            class="social-link"
+            href="https://t.me/dream_memecoin"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Telegram"
+          >
+            <img
+              src="https://cdn.simpleicons.org/telegram/ffffff"
+              alt=""
+              width="24"
+              height="24"
+              loading="lazy"
+            />
+          </a>
+          <a
+            class="social-link"
+            href="https://dexscreener.com/solana/9ztvrvalfu1pc5ofqqj36qmptdbd2oc1niarzhongpqb"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Dexscreener"
+          >
+            <svg
+              class="social-svg"
+              xmlns="http://www.w3.org/2000/svg"
+              fill="currentColor"
+              fill-rule="evenodd"
+              viewBox="0 0 252 300"
+              aria-hidden="true"
+            >
+              <path
+                d="M151.818 106.866c9.177-4.576 20.854-11.312 32.545-20.541 2.465 5.119 2.735 9.586 1.465 13.193-.9 2.542-2.596 4.753-4.826 6.512-2.415 1.901-5.431 3.285-8.765 4.033-6.326 1.425-13.712.593-20.419-3.197m1.591 46.886l12.148 7.017c-24.804 13.902-31.547 39.716-39.557 64.859-8.009-25.143-14.753-50.957-39.556-64.859l12.148-7.017a5.95 5.95 0 003.84-5.845c-1.113-23.547 5.245-33.96 13.821-40.498 3.076-2.342 6.434-3.518 9.747-3.518s6.671 1.176 9.748 3.518c8.576 6.538 14.934 16.951 13.821 40.498a5.95 5.95 0 003.84 5.845zM126 0c14.042.377 28.119 3.103 40.336 8.406 8.46 3.677 16.354 8.534 23.502 14.342 3.228 2.622 5.886 5.155 8.814 8.071 7.897.273 19.438-8.5 24.796-16.709-9.221 30.23-51.299 65.929-80.43 79.589-.012-.005-.02-.012-.029-.018-5.228-3.992-11.108-5.988-16.989-5.988s-11.76 1.996-16.988 5.988c-.009.005-.017.014-.029.018-29.132-13.66-71.209-49.359-80.43-79.589 5.357 8.209 16.898 16.982 24.795 16.709 2.929-2.915 5.587-5.449 8.814-8.071C69.31 16.94 77.204 12.083 85.664 8.406 97.882 3.103 111.959.377 126 0m-25.818 106.866c-9.176-4.576-20.854-11.312-32.544-20.541-2.465 5.119-2.735 9.586-1.466 13.193.901 2.542 2.597 4.753 4.826 6.512 2.416 1.901 5.432 3.285 8.766 4.033 6.326 1.425 13.711.593 20.418-3.197"
+              ></path>
+              <path
+                d="M197.167 75.016c6.436-6.495 12.107-13.684 16.667-20.099l2.316 4.359c7.456 14.917 11.33 29.774 11.33 46.494l-.016 26.532.14 13.754c.54 33.766 7.846 67.929 24.396 99.193l-34.627-27.922-24.501 39.759-25.74-24.231L126 299.604l-41.132-66.748-25.739 24.231-24.501-39.759L0 245.25c16.55-31.264 23.856-65.427 24.397-99.193l.14-13.754-.016-26.532c0-16.721 3.873-31.578 11.331-46.494l2.315-4.359c4.56 6.415 10.23 13.603 16.667 20.099l-2.01 4.175c-3.905 8.109-5.198 17.176-2.156 25.799 1.961 5.554 5.54 10.317 10.154 13.953 4.48 3.531 9.782 5.911 15.333 7.161 3.616.814 7.3 1.149 10.96 1.035-.854 4.841-1.227 9.862-1.251 14.978L53.2 160.984l25.206 14.129a41.926 41.926 0 015.734 3.869c20.781 18.658 33.275 73.855 41.861 100.816 8.587-26.961 21.08-82.158 41.862-100.816a41.865 41.865 0 015.734-3.869l25.206-14.129-32.665-18.866c-.024-5.116-.397-10.137-1.251-14.978 3.66.114 7.344-.221 10.96-1.035 5.551-1.25 10.854-3.63 15.333-7.161 4.613-3.636 8.193-8.399 10.153-13.953 3.043-8.623 1.749-17.689-2.155-25.799l-2.01-4.175z"
+              ></path>
+            </svg>
+          </a>
+        </div>
+      </main>
+    </div>
+
+    <script>
+      const html = document.documentElement;
+      const moneyVideo = document.getElementById("video-money");
+      const cryVideo = document.getElementById("video-cry");
+      const blink = document.getElementById("blink");
+      const toggle = document.getElementById("themeToggle");
+      const toggleIcon = document.getElementById("toggleIcon");
+      const copyCa = document.getElementById("copyCa");
+      const caText = document.getElementById("caText");
+
+      let currentMode = "money";
+      let blinkLock = false;
+      let autoNightTimer = null;
+
+      const MOON_SVG =
+        '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>';
+      const SUN_SVG =
+        '<circle cx="12" cy="12" r="5"></circle><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"></path>';
+
+      function setAppearance(mode) {
+        const isCry = mode === "cry";
+        html.setAttribute("data-theme", isCry ? "light" : "dark");
+        toggleIcon.innerHTML = isCry ? SUN_SVG : MOON_SVG;
+      }
+
+      function doBlink(callback) {
+        blink.classList.remove("active");
+        void blink.offsetWidth;
+        blink.classList.add("active");
+        setTimeout(callback, 320);
+        setTimeout(() => {
+          blink.classList.remove("active");
+          blinkLock = false;
+        }, 980);
+      }
+
+      function switchTo(mode) {
+        if (blinkLock) return;
+        blinkLock = true;
+        clearTimeout(autoNightTimer);
+        doBlink(() => {
+          if (mode === "cry") {
+            moneyVideo.classList.remove("active");
+            cryVideo.classList.add("active");
+            cryVideo.play().catch(() => {});
+            toggle.classList.add("counting");
+            autoNightTimer = setTimeout(() => switchTo("money"), 15000);
+          } else {
+            cryVideo.classList.remove("active");
+            moneyVideo.classList.add("active");
+            moneyVideo.play().catch(() => {});
+            toggle.classList.remove("counting");
+          }
+          currentMode = mode;
+          setAppearance(mode);
+        });
+      }
+
+      toggle.addEventListener("click", () => {
+        switchTo(currentMode === "money" ? "cry" : "money");
+      });
+
+      copyCa.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(caText.textContent.trim());
+          const old = copyCa.textContent;
+          copyCa.textContent = "Copied!";
+          setTimeout(() => (copyCa.textContent = old), 1400);
+        } catch {
+          copyCa.textContent = "Manual";
+          setTimeout(() => (copyCa.textContent = "Copy"), 1400);
+        }
+      });
+
+      [moneyVideo, cryVideo].forEach((v) =>
+        v.addEventListener("loadeddata", () => v.play().catch(() => {}), {
+          once: true,
+        })
+      );
+
+      setAppearance("money");
+    </script>
+  </body>
+</html>
